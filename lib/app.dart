@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'features/search/presentation/search_page.dart';
+import 'core/theme/app_theme.dart';
+import 'features/main_navigation/presentation/main_screen.dart';
 
 class GoodMapsApp extends StatelessWidget {
   const GoodMapsApp({super.key});
@@ -10,11 +11,8 @@ class GoodMapsApp extends StatelessWidget {
     return MaterialApp(
       title: 'Good Maps',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
-        useMaterial3: true,
-      ),
-      home: const SearchPage(),
+      theme: AppTheme.lightTheme,
+      home: const MainScreen(),
     );
   }
 }
