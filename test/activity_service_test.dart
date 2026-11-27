@@ -1,7 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:good_maps/features/activities/data/activity_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('ActivityService', () {
     final service = ActivityService();
 
@@ -25,7 +30,6 @@ void main() {
     });
 
     test('calcul de distance Haversine', () {
-      // Distance entre Lille (50.62925, 3.057256) et Roubaix (50.6928, 3.1678) ~ 10-12 km
       final dist = ActivityService.calculateDistanceKm(
         50.62925,
         3.057256,
@@ -35,13 +39,39 @@ void main() {
       expect(dist > 5 && dist < 20, true);
     });
 
-    test('gestion des favoris', () {
+    test('gestion des favoris et persistance', () async {
+      await service.init();
       const testId = '4';
       final initialFav = service.isFavorite(testId);
-      service.toggleFavorite(testId);
+      await service.toggleFavorite(testId);
       expect(service.isFavorite(testId), !initialFav);
-      service.toggleFavorite(testId);
+      await service.toggleFavorite(testId);
       expect(service.isFavorite(testId), initialFav);
+    });
+
+    test('recommandations intelligentes calculées avec succès', () {
+      final recommendations = service.getRecommendations(
+        userAccessibilityNeeds: {'Fauteuil roulant'},
+        userInterests: {'Culture'},
+      );
+      expect(recommendations.isNotEmpty, true);
+      expect(recommendations.first.score > 0, true);
+      expect(recommendations.first.matchingReasons.isNotEmpty, true);
+    });
+
+    test('mémorisation des préférences de recherche', () async {
+      await service.saveSearchPreferences(
+        place: 'Roubaix',
+        accessibilityNeeds: {'Fauteuil roulant'},
+        interests: {'Musées'},
+        radiusKm: 20,
+      );
+
+      final loaded = await service.loadSearchPreferences();
+      expect(loaded, isNotNull);
+      expect(loaded!['place'], 'Roubaix');
+      expect((loaded['accessibility'] as Set).contains('Fauteuil roulant'), true);
+      expect(loaded['radius'], 20);
     });
   });
 }

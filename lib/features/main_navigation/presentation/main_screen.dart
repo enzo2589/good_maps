@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../activities/domain/activity.dart';
 import '../../favorites/presentation/favorites_page.dart';
 import '../../map/presentation/map_page.dart';
+import '../../recommendations/presentation/recommendations_page.dart';
 import '../../search/presentation/search_page.dart';
 
 class MainScreen extends StatefulWidget {
@@ -18,7 +19,7 @@ class _MainScreenState extends State<MainScreen> {
   void _navigateToMapWithActivity(Activity? activity) {
     setState(() {
       _targetMapActivity = activity;
-      _currentIndex = 1; // Map tab
+      _currentIndex = 1; // Onglet Carte
     });
   }
 
@@ -33,7 +34,10 @@ class _MainScreenState extends State<MainScreen> {
             key: ValueKey(_targetMapActivity?.id ?? 'default_map'),
             initialSelectedActivity: _targetMapActivity,
           ),
-        2 => FavoritesPage(
+        2 => RecommendationsPage(
+            onSelectActivity: _navigateToMapWithActivity,
+          ),
+        3 => FavoritesPage(
             onSelectActivity: _navigateToMapWithActivity,
           ),
         _ => const SizedBox.shrink(),
@@ -55,6 +59,11 @@ class _MainScreenState extends State<MainScreen> {
             icon: Icon(Icons.map_outlined),
             selectedIcon: Icon(Icons.map_rounded),
             label: 'Carte',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.auto_awesome_outlined),
+            selectedIcon: Icon(Icons.auto_awesome_rounded),
+            label: 'Recommandations',
           ),
           NavigationDestination(
             icon: Icon(Icons.favorite_border_rounded),

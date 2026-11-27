@@ -76,7 +76,26 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void initState() {
     super.initState();
-    // Pre-populate with initial activities so user immediately discovers content
+    _initPreferences();
+  }
+
+  Future<void> _initPreferences() async {
+    await _activityService.init();
+    final prefs = await _activityService.loadSearchPreferences();
+    if (prefs != null && mounted) {
+      setState(() {
+        _placeController.text = prefs['place'] as String? ?? 'Lille';
+        _selectedAccessibility.clear();
+        _selectedAccessibility.addAll(
+          (prefs['accessibility'] as Set<String>?) ?? {},
+        );
+        _selectedInterests.clear();
+        _selectedInterests.addAll(
+          (prefs['interests'] as Set<String>?) ?? {},
+        );
+        _radiusKm = prefs['radius'] as int? ?? 10;
+      });
+    }
     _performSearch(notify: false);
   }
 
@@ -176,6 +195,13 @@ class _SearchPageState extends State<SearchPage> {
       _searchResults = results;
       _hasSearched = true;
     });
+
+    _activityService.saveSearchPreferences(
+      place: _placeController.text,
+      accessibilityNeeds: _selectedAccessibility,
+      interests: _selectedInterests,
+      radiusKm: _radiusKm,
+    );
 
     if (notify) {
       _showMessage(
